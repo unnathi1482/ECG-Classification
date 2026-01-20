@@ -1,0 +1,22 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables (SECRETS - NEVER UPLOAD)
+.env
+
+# Virtual Environments
+venv/
+env/
+.conda/
+
+# Dataset (Too large for GitHub)
+ECG_Image_data/
+
+# VS Code settings
+.vscode/
+
+# OS / logs
+.DS_Store
+*.log
+.pytest_cache/

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeartCare — Your Heart Health Companion</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { font-family: 'Nunito', sans-serif; }
+
+    .bg-warm-dark { background-color: #1c1513; }
+    .bg-warm-card { background-color: #2a2320; }
+    .bg-warm-hover { background-color: #352d29; }
+    .border-warm { border-color: #4a3f3a; }
+    .border-warm-light { border-color: #5a4d47; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #2a2320; }
+    ::-webkit-scrollbar-thumb { background: #5a4d47; border-radius: 3px; }
+
+    .text-cream { color: #faf6f2; }
+    .text-cream-soft { color: #e8e0d8; }
+    .text-warm-300 { color: #d4c8be; }
+    .text-warm-400 { color: #b8a99c; }
+    .text-warm-500 { color: #9a8a7c; }
+    .text-warm-600 { color: #7a6b5e; }
+
+    @keyframes gentlePulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.08); opacity: 1; } }
+    .heart-pulse { animation: gentlePulse 2s ease-in-out infinite; }
+
+    @keyframes ecgWave { 0% { stroke-dashoffset: 1000; } 100% { stroke-dashoffset: 0; } }
+    .ecg-animate { stroke-dasharray: 1000; animation: ecgWave 3s linear infinite; }
+
+    .ekg-line { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: dash 3s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: 0; } }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+
+    @keyframes breathe { 0%, 100% { box-shadow: 0 0 30px rgba(232, 135, 147, 0.15); } 50% { box-shadow: 0 0 50px rgba(232, 135, 147, 0.25); } }
+    .breathing { animation: breathe 3s ease-in-out infinite; }
+
+    .soft-hover { transition: all 0.3s ease; }
+    .soft-hover:hover { transform: translateY(-2px); }
+
+    #sidebarOverlay.hidden { display: none; }
+
+    .bg-rose-warm { background: linear-gradient(135deg, #d4697c 0%, #b85a6c 100%); }
+
+    .text-sage { color: #a3c287; }
+    .bg-sage-soft { background-color: rgba(163, 194, 135, 0.15); }
+    .border-sage { border-color: rgba(163, 194, 135, 0.35); }
+
+    .text-rose-warm { color: #e88793; }
+    .bg-rose-soft { background-color: rgba(232, 135, 147, 0.15); }
+    .border-rose { border-color: rgba(232, 135, 147, 0.35); }
+
+    .text-amber-warm { color: #e4b76a; }
+    .bg-amber-soft { background-color: rgba(228, 183, 106, 0.15); }
+
+    .toggle-checkbox:checked + .toggle-label { background-color: #d4697c; }
+    .toggle-checkbox:checked + .toggle-label .toggle-dot { transform: translateX(100%); }
+  </style>
+</head>
+
+<body class="bg-warm-dark text-cream min-h-screen">
+
+  <!-- ============================================ -->
+  <!-- SCREEN 1: AUTH -->
+  <!-- ============================================ -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-5xl w-full grid lg:grid-cols-2 gap-12 items-center">
+
+      <!-- Hero -->
+      <div id="heroColumn" class="text-center lg:text-left fade-in">
+        <div class="flex items-center justify-center lg:justify-start gap-3 mb-8 flex-wrap">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-rose-soft flex items-center justify-center border border-rose">
+              <svg class="w-8 h-8 text-rose-warm heart-pulse" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <span class="text-2xl font-bold text-cream">HeartCare</span>
+          </div>
+          <div class="md:hidden flex items-center gap-2">
+            <button onclick="goToAuthPage()" class="px-4 py-2 rounded-xl bg-rose-warm text-white text-sm font-semibold shadow-lg shadow-rose-warm/20 transition-all duration-300 hover:bg-rose-400">
+              Enter
+            </button>
+          </div>
+        </div>
+
+        <h1 class="text-4xl lg:text-5xl font-bold text-cream leading-tight mb-5">
+          Understanding Your Heart,<br>
+          <span class="text-rose-warm">With Care.</span>
+        </h1>
+        <p class="text-lg text-warm-400 mb-8 max-w-md mx-auto lg:mx-0 leading-relaxed">
+          Upload your ECG and receive clear, compassionate heart health insights in a calm, supportive space.
+        </p>
+
+        <div class="mt-6">
+          <div class="relative">
+            <div class="absolute -top-6 -left-6 w-36 h-36 bg-rose-soft rounded-full blur-3xl opacity-50 pointer-events-none"></div>
+            <div class="absolute -bottom-8 -right-10 w-40 h-40 bg-amber-soft rounded-full blur-3xl opacity-40 pointer-events-none"></div>
+
+            <div class="relative bg-warm-card border border-warm rounded-2xl p-6 shadow-2xl soft-hover overflow-hidden">
+              <div class="flex items-center gap-2 mb-4 border-b border-warm pb-3">
+                <div class="h-3 w-3 rounded-full bg-rose-warm"></div>
+                <div class="h-3 w-3 rounded-full bg-amber-warm"></div>
+                <div class="h-3 w-3 rounded-full bg-sage"></div>
+                <span class="text-xs text-warm-500 ml-2">System Status:</span>
+                <span class="text-xs font-semibold text-cream-soft bg-rose-soft px-2 py-1 rounded-full border border-rose">Active</span>
+              </div>
+
+              <div class="relative bg-warm-dark rounded-xl h-44 flex items-center justify-center overflow-hidden border border-warm">
+                <svg class="ekg-line absolute w-full h-full text-rose-warm" viewBox="0 0 500 150" preserveAspectRatio="none">
+                  <path fill="none" stroke="currentColor" stroke-width="2" d="M0,75 L50,75 L60,50 L70,100 L80,75 L120,75 L130,30 L140,120 L150,75 L190,75 L200,50 L210,100 L220,75 L300,75 L310,20 L330,140 L350,75 L500,75" />
+                </svg>
+                <div class="text-rose-warm font-mono text-sm z-10 bg-warm-card/70 px-3 py-1 rounded">AI Ready</div>
+              </div>
+
+              <div class="mt-4 space-y-2">
+                <div class="h-2 bg-warm-hover rounded w-3/4"></div>
+                <div class="h-2 bg-warm-hover rounded w-1/2"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Auth Card (NO Forgot Password, NO Social Login) -->
+      <div id="authContainer" class="fade-in hidden md:block" style="animation-delay: 0.2s;">
+        <div id="authCard" class="bg-warm-card rounded-3xl p-8 border border-warm shadow-2xl">
+          <div class="text-center mb-6">
+            <h2 class="text-xl font-semibold text-cream mb-1">Welcome to HeartCare</h2>
+            <p class="text-warm-500 text-sm">Your personal heart health companion</p>
+          </div>
+
+          <div class="flex bg-warm-dark rounded-xl p-1.5 mb-8">
+            <button id="signInTab" onclick="toggleAuth('signin')" class="flex-1 py-3 px-4 rounded-lg text-sm font-semibold transition-all duration-300 bg-rose-warm text-white">
+              Sign In
+            </button>
+            <button id="registerTab" onclick="toggleAuth('register')" class="flex-1 py-3 px-4 rounded-lg text-sm font-semibold transition-all duration-300 text-warm-400 hover:text-warm-300">
+              Register
+            </button>
+          </div>
+
+          <div id="authError" class="hidden mb-5 p-3 rounded-xl border border-rose bg-rose-soft text-rose-warm text-sm"></div>
+
+          <form id="authForm" class="space-y-5">
+            <div id="nameField" class="hidden">
+              <label class="block text-sm font-medium text-warm-300 mb-2">Full Name</label>
+              <input id="authFullname" type="text" placeholder="Enter your full name"
+                     class="w-full px-4 py-3.5 bg-warm-dark border border-warm rounded-xl text-cream placeholder-warm-600 focus:outline-none focus:ring-2 focus:ring-rose-warm/40 focus:border-rose-warm/40 transition-all duration-300">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-warm-300 mb-2">Email Address</label>
+              <input id="authEmail" type="email" placeholder="you@example.com"
+                     class="w-full px-4 py-3.5 bg-warm-dark border border-warm rounded-xl text-cream placeholder-warm-600 focus:outline-none focus:ring-2 focus:ring-rose-warm/40 focus:border-rose-warm/40 transition-all duration-300">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-warm-300 mb-2">Password</label>
+              <input id="authPassword" type="password" placeholder="••••••••"
+                     class="w-full px-4 py-3.5 bg-warm-dark border border-warm rounded-xl text-cream placeholder-warm-600 focus:outline-none focus:ring-2 focus:ring-rose-warm/40 focus:border-rose-warm/40 transition-all duration-300">
+            </div>
+
+            <div id="signinExtras" class="flex items-center justify-between text-sm">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="rememberMe" type="checkbox" checked class="w-4 h-4 rounded bg-warm-dark border-warm text-rose-warm focus:ring-rose-warm/40">
+                <span class="text-warm-400">Remember me</span>
+              </label>
+            </div>
+
+            <button id="authSubmitBtn" type="submit"
+                    class="w-full py-4 bg-rose-warm hover:bg-rose-400 text-white font-semibold rounded-xl transition-all duration-300 soft-hover mt-6 shadow-lg shadow-rose-warm/20">
+              Continue to Dashboard
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- SCREEN 2: DASHBOARD -->
+  <!-- ============================================ -->
+  <div id="dashboardScreen" class="hidden min-h-screen">
+    <div class="flex relative">
+
+      <!-- Sidebar -->
+      <aside id="sidebar" class="w-72 bg-warm-card min-h-screen p-6 border-r border-warm fixed left-0 top-0 z-40 hidden lg:block">
+        <div class="flex items-center gap-3 mb-10">
+          <div class="w-11 h-11 rounded-xl bg-rose-soft flex items-center justify-center border border-rose">
+            <svg class="w-6 h-6 text-rose-warm heart-pulse" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          <span class="text-xl font-bold text-cream">HeartCare</span>
+        </div>
+
+        <nav class="space-y-2">
+          <button onclick="showSection('home')" id="navHome"
+                  class="nav-item active w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all duration-300 bg-rose-soft text-rose-warm border border-rose">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span class="font-bold text-lg">Home</span>
+          </button>
+
+          <button onclick="showSection('upload')" id="navUpload"
+                  class="nav-item w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all duration-300 text-cream-soft hover:bg-warm-hover hover:text-cream">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span class="font-bold text-lg">Upload ECG</span>
+          </button>
+
+          <button onclick="showSection('reports')" id="navReports"
+                  class="nav-item w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all duration-300 text-cream-soft hover:bg-warm-hover hover:text-cream">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span class="font-bold text-lg">My Reports</span>
+          </button>
+
+          <button onclick="showSection('profile')" id="navProfile"
+                  class="nav-item w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all duration-300 text-cream-soft hover:bg-warm-hover hover:text-cream">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span class="font-bold text-lg">Profile</span>
+          </button>
+        </nav>
+
+        <div class="mt-8">
+          <div class="bg-warm-dark rounded-2xl p-5 border border-warm">
+            <div class="w-12 h-12 rounded-full bg-amber-soft flex items-center justify-center mb-4">
+              <svg class="w-6 h-6 text-amber-warm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h4 class="font-semibold text-cream-soft mb-2">Need Support?</h4>
+            <p class="text-sm text-warm-500 mb-4 leading-relaxed">We're here to help you on your heart health journey.</p>
+            <button type="button" class="text-sm text-rose-warm hover:text-rose-300 font-semibold transition-colors flex items-center gap-1">
+              Get Help
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div id="sidebarOverlay" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-30 lg:hidden" onclick="closeSidebar()"></div>
+
+      <!-- Main -->
+      <main class="lg:ml-72 ml-0 flex-1 p-6 sm:p-8 transition-all duration-300">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-8">
+          <div class="flex items-center gap-3">
+            <button class="lg:hidden p-3 rounded-xl bg-warm-card hover:bg-warm-hover border border-warm transition-all duration-300"
+                    aria-label="Toggle menu" onclick="openSidebar()">
+              <svg class="w-5 h-5 text-cream" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+
+            <div>
+              <h1 class="text-2xl font-bold text-cream">
+                Welcome back, <span class="user-name-display">...</span>
+              </h1>
+              <p class="text-warm-500 mt-1 hidden sm:block">Here's your heart health overview</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-5 flex-wrap justify-end">
+            <div class="hidden sm:block text-right">
+              <p class="text-xs uppercase tracking-wide text-warm-600 font-semibold">Current time</p>
+              <p id="currentDateTimeValue" class="text-sm text-cream font-semibold">--</p>
+            </div>
+
+            <div class="flex items-center gap-3 pl-4 border-l border-warm">
+              <div id="userInitial" class="w-11 h-11 rounded-full bg-rose-warm flex items-center justify-center text-white font-semibold text-lg">U</div>
+              <div class="hidden sm:block">
+                <p class="text-sm font-semibold text-cream-soft user-name-display">...</p>
+                <p class="text-xs text-warm-500" id="userEmailDisplay">--</p>
+              </div>
+            </div>
+
+            <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-warm-card hover:bg-warm-hover border border-warm text-cream-soft font-semibold transition-all duration-300 soft-hover">
+              Logout
+            </button>
+          </div>
+        </header>
+
+        <!-- ============================================ -->
+        <!-- HOME SECTION -->
+        <!-- ============================================ -->
+        <section id="homeSection" class="fade-in">
+          <div class="bg-gradient-to-br from-rose-warm/20 to-rose-warm/5 rounded-3xl p-8 border border-rose mb-8">
+            <div class="flex items-center gap-6">
+              <div class="w-16 h-16 rounded-2xl bg-rose-soft flex items-center justify-center">
+                <svg class="w-8 h-8 text-rose-warm heart-pulse" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-cream mb-1">
+                  Welcome, <span class="user-name-display">...</span>
+                </h2>
+                <p class="text-warm-400">Your analysis history is tracked below.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-warm-card rounded-2xl p-6 border border-warm soft-hover">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl bg-sage-soft flex items-center justify-center">
+                  <svg class="w-6 h-6 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </div>
+                <span id="dashStatusBadge" class="text-xs text-sage bg-sage-soft px-3 py-1 rounded-full font-semibold">Latest</span>
+              </div>
+              <h3 class="text-sm text-warm-500 mb-1">Last Analysis</h3>
+              <p id="dashLastResult" class="text-xl font-bold text-cream">--</p>
+              <p id="dashLastTime" class="text-sm text-warm-600 mt-2">--</p>
+            </div>
+
+            <div class="bg-warm-card rounded-2xl p-6 border border-warm soft-hover">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl bg-rose-soft flex items-center justify-center">
+                  <svg class="w-6 h-6 text-rose-warm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                  </svg>
+                </div>
+              </div>
+              <h3 class="text-sm text-warm-500 mb-1">Total Analyses</h3>
+              <p id="dashTotal" class="text-xl font-bold text-cream">--</p>
+              <p class="text-sm text-warm-600 mt-2">Lifetime</p>
+            </div>
+
+            <div class="bg-warm-card rounded-2xl p-6 border border-warm soft-hover">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-soft flex items-center justify-center">
+                  <svg class="w-6 h-6 text-amber-warm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                </div>
+              </div>
+              <h3 class="text-sm text-warm-500 mb-1">Next Checkup</h3>
+              <p id="dashNextText" class="text-xl font-bold text-cream">--</p>
+              <p id="dashNextDate" class="text-sm text-warm-600 mt-2">--</p>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="bg-warm-card rounded-2xl p-6 border border-warm mb-8">
+            <h2 class="text-lg font-bold text-cream mb-4">Quick Actions</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button onclick="showSection('upload')" class="flex items-center gap-4 p-5 bg-rose-soft hover:bg-rose-warm/20 rounded-xl border border-rose transition-all duration-300 group">
+                <div class="w-14 h-14 rounded-xl bg-rose-warm/20 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <svg class="w-7 h-7 text-rose-warm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                  </svg>
+                </div>
+                <div class="text-left">
+                  <h3 class="font-semibold text-cream">Upload New ECG</h3>
+                  <p class="text-sm text-warm-500">Start a new heart analysis</p>
+                </div>
+              </button>
+
+              <button onclick="showSection('reports')" class="flex items-center gap-4 p-5 bg-warm-dark hover:bg-warm-hover rounded-xl border border-warm transition-all duration-300 group">
+                <div class="w-14 h-14 rounded-xl bg-warm-hover flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <svg class="w-7 h-7 text-warm-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                </div>
+                <div class="text-left">
+                  <h3 class="font-semibold text-cream">View All Reports</h3>
+                  <p class="text-sm text-warm-500">See your complete history</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Features -->
+          <div class="bg-warm-card rounded-2xl p-6 border border-warm mb-8">
+            <div class="text-center mb-8">
+              <p class="text-sm font-semibold text-rose-warm uppercase tracking-wide">Features</p>
+              <h3 class="text-2xl font-bold text-cream mt-2">A smarter way to analyze ECG</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="p-5 rounded-2xl border border-warm bg-warm-dark hover:bg-warm-hover transition-colors duration-300">
+                <div class="w-12 h-12 rounded-xl bg-rose-soft text-rose-warm flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                  </svg>
+                </div>
+                <h4 class="text-lg font-semibold text-cream mb-2">Fast Processing</h4>
+                <p class="text-sm text-warm-500 leading-relaxed">
+                  Get results in seconds with our optimized CNN + SVM architecture running on high-performance servers.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl border border-warm bg-warm-dark hover:bg-warm-hover transition-colors duration-300">
+                <div class="w-12 h-12 rounded-xl bg-sage-soft text-sage flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                  </svg>
+                </div>
+                <h4 class="text-lg font-semibold text-cream mb-2">Secure Storage</h4>
+                <p class="text-sm text-warm-500 leading-relaxed">
+                  Your data is encrypted and stored safely in our MongoDB databases. We prioritize your privacy.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl border border-warm bg-warm-dark hover:bg-warm-hover transition-colors duration-300">
+                <div class="w-12 h-12 rounded-xl bg-amber-soft text-amber-warm flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                  </svg>
+                </div>
+                <h4 class="text-lg font-semibold text-cream mb-2">Detailed Reports</h4>
+                <p class="text-sm text-warm-500 leading-relaxed">
+                  Receive comprehensive reports with severity levels and recommended next steps for your health.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="bg-warm-card rounded-2xl p-6 border border-warm">
+            <h2 class="text-lg font-bold text-cream mb-4">Recent Activity</h2>
+            <div id="recentActivityList" class="space-y-3">
+              <p class="text-warm-500">Loading...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- UPLOAD SECTION -->
+        <!-- ============================================ -->
+        <section id="uploadSection" class="hidden fade-in">
+          <div class="max-w-3xl mx-auto">
+            <div class="text-center mb-8">
+              <div class="w-16 h-16 rounded-2xl bg-rose-soft flex items-center justify-center mx-auto mb-4 border border-rose">
+                <svg class="w-8 h-8 text-rose-warm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+              </div>
+              <h2 class="text-2xl font-bold text-cream mb-2">Upload Your ECG</h2>
+              <p class="text-warm-400">Share your ECG image and receive a clear, supportive analysis</p>
+            </div>
+
+            <div id="uploadArea"
+                 class="relative bg-warm-card rounded-3xl p-12 border-2 border-dashed border-warm hover:border-rose-warm/50 transition-all duration-300 cursor-pointer mb-6"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event)"
+                 onclick="document.getElementById('fileInput').click()">
+              <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
+              <div class="text-center">
+                <div class="w-20 h-20 rounded-2xl bg-rose-soft flex items-center justify-center mx-auto mb-5 border border-rose">
+                  <svg class="w-10 h-10 text-rose-warm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                </div>
+                <h3 class="text-lg font-semibold text-cream-soft mb-2">Drop your ECG image here</h3>
+                <p class="text-warm-500 mb-4">or click to browse your files</p>
+                <p class="text-sm text-warm-600">Supports JPG, PNG, JPEG up to 10MB</p>
+              </div>
+            </div>
+
+            <div id="filePreview" class="hidden bg-warm-card rounded-2xl p-6 border border-warm mb-6">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-xl bg-warm-dark flex items-center justify-center overflow-hidden border border-warm">
+                  <img id="previewImage" src="" alt="ECG Preview" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1">
+                  <p id="fileName" class="font-semibold text-cream-soft">--</p>
+                  <p id="fileSize" class="text-sm text-warm-500">--</p>
+                </div>
+                <button type="button" onclick="removeFile()" class="p-2 rounded-lg hover:bg-warm-hover transition-colors" aria-label="Remove file">
+                  <svg class="w-5 h-5 text-warm-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-warm-card rounded-2xl p-6 border border-warm mb-6">
+              <div class="flex items-center gap-2 mb-4">
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-soft text-rose-warm border border-rose">Optional</span>
+                <h3 class="text-sm font-semibold text-cream-soft">Additional Information</h3>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-warm-300 mb-2">Patient Age</label>
+                  <input type="number" id="patientAge" placeholder="e.g., 45"
+                         class="w-full px-4 py-3.5 bg-warm-dark border border-warm rounded-xl text-cream placeholder-warm-600 focus:outline-none focus:ring-2 focus:ring-rose-warm/40 focus:border-rose-warm/40 transition-all duration-300">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-warm-300 mb-2">ECG Type</label>
+                  <select id="ecgType"
+                          class="w-full px-4 py-3.5 bg-warm-dark border border-warm rounded-xl text-cream focus:outline-none focus:ring-2 focus:ring-rose-warm/40 focus:border-rose-warm/40 transition-all duration-300">
+                    <option value="">Select type</option>
+                    <option value="resting">Resting ECG</option>
+                    <option value="stress">Stress Test ECG</option>
+                    <option value="holter">Holter Monitor</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <button id="analyzeBtn" onclick="startAnalysis()"
+                    class="hidden w-full py-4 bg-rose-warm hover:bg-rose-400 text-white font-semibold rounded-xl transition-all duration-300 soft-hover shadow-lg shadow-rose-warm/20">
+              Begin Analysis
+            </button>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- ANALYZING SECTION -->
+        <!-- ============================================ -->
+        <section id="analyzingSection" class="hidden fade-in">
+          <div class="max-w-2xl mx-auto text-center py-16">
+            <div class="breathing w-36 h-36 rounded-full bg-gradient-to-br from-rose-warm/15 to-rose-warm/5 flex items-center justify-center mx-auto mb-8 border border-rose">
+              <svg class="w-16 h-16 text-rose-warm heart-pulse" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+
+            <div class="mb-8">
+              <svg class="w-full h-16" viewBox="0 0 400 60" fill="none">
+                <path class="ecg-animate" d="M0 30 L50 30 L60 30 L70 10 L80 50 L90 30 L100 30 L150 30 L160 30 L170 10 L180 50 L190 30 L200 30 L250 30 L260 30 L270 10 L280 50 L290 30 L300 30 L350 30 L360 30 L370 10 L380 50 L390 30 L400 30" stroke="#e88793" stroke-width="2.5" fill="none"/>
+              </svg>
+            </div>
+
+            <h2 class="text-2xl font-bold text-cream mb-3">Analyzing your ECG...</h2>
+            <p class="text-warm-400 mb-8">This may take a few moments. Please stay on this page.</p>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- RESULTS SECTION -->
+        <!-- ============================================ -->
+        <section id="resultsSection" class="hidden fade-in">
+          <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-8">
+              <div class="bg-sage-soft flex items-center justify-center mx-auto mb-4 w-16 h-16 border border-sage rounded-full">
+                <svg class="w-8 h-8 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <h2 class="text-2xl font-bold text-cream mb-2">Analysis Complete</h2>
+              <p class="text-warm-400">Here's what we found in your ECG</p>
+            </div>
+
+            <div class="bg-warm-card rounded-3xl p-8 border border-warm mb-6">
+              <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="text-center md:text-left">
+                  <p class="text-sm text-warm-400 mb-2 uppercase tracking-wide">Possible Condition</p>
+                  <h3 id="resultCondition" class="text-2xl font-bold text-white">--</h3>
+                  <p id="resultFilename" class="text-sm text-warm-500 mt-2">--</p>
+                </div>
+
+                <div class="text-center">
+                  <p class="text-sm text-warm-400 mb-2 uppercase tracking-wide">Confidence Level</p>
+                  <div class="flex items-center justify-center gap-2">
+                    <span id="resultConfidence" class="text-2xl font-bold text-white">--%</span>
+                    <span id="resultConfidenceText" class="text-sm text-warm-400 font-medium">--</span>
+                  </div>
+                  <div class="w-full bg-warm-dark rounded-full h-3 mt-3">
+                    <div id="confidenceBar" class="h-3 rounded-full" style="width:0%"></div>
+                  </div>
+                </div>
+
+                <div class="text-center md:text-right">
+                  <p class="text-sm text-warm-400 mb-2 uppercase tracking-wide">Severity Level</p>
+                  <span id="resultSeverityBadge" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-base font-bold border">--</span>
+                </div>
+              </div>
+
+              <div class="border-t border-warm pt-6 -mx-8 px-8 -mb-8 pb-8 rounded-b-3xl">
+                <h4 class="font-bold text-white text-lg mb-4">Analysis Summary</h4>
+                <p id="resultSummaryText" class="text-cream text-lg leading-relaxed">--</p>
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-sage-soft to-transparent rounded-3xl p-8 border border-sage mb-6">
+              <h3 class="text-xl font-bold text-cream mb-4">What This Means for You</h3>
+              <ul id="suggestionList" class="space-y-3 text-warm-300"></ul>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+              <button id="downloadReportBtn" type="button"
+                      class="flex-1 py-4 bg-warm-card hover:bg-warm-hover text-cream-soft font-semibold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 border border-warm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                Download Report
+              </button>
+
+              <button onclick="showSection('upload'); resetUpload();"
+                      class="flex-1 py-4 bg-rose-warm hover:bg-rose-400 text-white font-semibold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-rose-warm/20">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+                New Analysis
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- REPORTS SECTION -->
+        <!-- ============================================ -->
+        <section id="reportsSection" class="hidden fade-in">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-2xl font-bold text-cream">My Reports</h2>
+              <p class="text-warm-500 mt-1">Your complete ECG analysis history</p>
+            </div>
+            <button onclick="showSection('upload')"
+                    class="px-5 py-3 bg-rose-warm hover:bg-rose-400 text-white font-semibold rounded-xl transition-all duration-300 flex items-center gap-2 shadow-lg shadow-rose-warm/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+              </svg>
+              New Upload
+            </button>
+          </div>
+
+          <div id="reportsList" class="space-y-4">
+            <p class="text-warm-500">Loading...</p>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- PROFILE SECTION -->
+        <!-- ============================================ -->
+        <section id="profileSection" class="hidden fade-in">
+          <div class="max-w-5xl mx-auto px-2 sm:px-0">
+            <h2 class="text-2xl font-bold text-cream mb-6">Profile</h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-warm-card rounded-2xl p-8 border border-warm">
+                <div class="flex items-center gap-6 mb-8">
+                  <div id="profileInitial" class="w-24 h-24 rounded-full bg-rose-warm flex items-center justify-center text-white text-3xl font-bold">U</div>
+                  <div>
+                    <h3 id="profileFullnameText" class="text-xl font-bold text-cream user-name-display">...</h3>
+                    <p id="profileEmailText" class="text-warm-500">--</p>
+                  </div>
+                </div>
+
+                <div class="space-y-5">
+                  <div>
+                    <label class="block text-sm font-semibold text-cream-soft mb-2">Full Name</label>
+                    <input id="profileFullnameInput" type="text" readonly class="w-full px-4 py-3.5 bg-warm-dark border border-warm rounded-xl text-cream focus:outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-cream-soft mb-2">Email</label>
+                    <input id="profileEmailInput" type="email" readonly class="w-full px-4 py-3.5 bg-warm-dark border border-warm rounded-xl text-cream focus:outline-none">
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-warm-card rounded-2xl p-8 border border-warm">
+                <h3 class="text-lg font-bold text-cream mb-6">Notifications</h3>
+                <div class="space-y-5">
+                  <label class="flex items-center justify-between cursor-pointer group">
+                    <div class="pr-6">
+                      <p class="font-medium text-cream group-hover:text-white transition-colors">Analysis Complete</p>
+                      <p class="text-sm text-warm-500">Get notified when your ECG analysis is ready</p>
+                    </div>
+                    <div class="relative flex-shrink-0">
+                      <input type="checkbox" checked class="toggle-checkbox sr-only peer">
+                      <div class="toggle-label w-12 h-7 bg-warm-dark rounded-full transition-colors cursor-pointer peer-checked:bg-rose-warm">
+                        <div class="toggle-dot absolute left-1 top-1 w-5 h-5 bg-white rounded-full transition-transform shadow-sm"></div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- REPORT MODAL -->
+  <div id="reportModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-warm-card w-full max-w-lg rounded-3xl border border-warm shadow-2xl overflow-hidden">
+      <div class="p-6 border-b border-warm flex justify-between items-center">
+        <h3 class="text-xl font-bold">Report Details</h3>
+        <button type="button" onclick="closeReportModal()" class="text-warm-500 hover:text-white text-2xl">&times;</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <p class="text-sm text-warm-500">Condition</p>
+          <h2 id="modalCondition" class="text-2xl font-bold text-white">--</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-sm text-warm-500">Date</p>
+            <p id="modalDate" class="font-medium">--</p>
+          </div>
+          <div>
+            <p class="text-sm text-warm-500">Confidence</p>
+            <p id="modalConfidence" class="font-medium">--</p>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-sm text-warm-500">Severity</p>
+          <span id="modalSeverityBadge" class="inline-flex items-center gap-2 px-4 py-2 rounded-full font-bold border">--</span>
+        </div>
+
+        <div class="bg-warm-dark p-4 rounded-xl">
+          <p class="text-sm text-sage mb-2 font-bold">Suggestions</p>
+          <ul id="modalSuggestions" class="list-disc pl-5 text-sm text-warm-300 space-y-1"></ul>
+        </div>
+
+        <div class="bg-warm-hover p-4 rounded-xl">
+          <p class="text-sm font-bold text-cream mb-1">Summary</p>
+          <p id="modalSummary" class="text-sm text-warm-300">--</p>
+        </div>
+
+        <button id="modalDownloadBtn" type="button" class="w-full py-3 bg-rose-warm hover:bg-rose-400 text-white font-bold rounded-xl">
+          Download PDF Report
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function goToAuthPage() {
+      const container = document.getElementById('authContainer');
+      const card = document.getElementById('authCard');
+      if (container) container.classList.remove('hidden');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
